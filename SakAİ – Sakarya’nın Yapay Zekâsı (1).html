@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SakAİ – Sakarya’nın Yapay Zekâsı</title>
+<meta name="claude:search" content="SakAİ, Sakarya’nın yapay zekâ rehberi. Sakarya ve Sakaryaspor tarihini okuyabilir, ilçeleri haritadan inceleyebilir, yemekleri ve güzel yerleri görebilir, 18 soruluk testi çözebilirsiniz. Koyu zemin üzerinde yeşil-siyah bir tasarım.">
+<style>
+:root{color-scheme:dark;--bg:#071528;--card:#10243d;--tx:#f2f7fb;--mu:#9fb4c8;--g:#27c46a;--on:#04200f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif}
+.app{height:100%;max-width:600px;margin:auto;display:flex;flex-direction:column}
+header{display:flex;gap:12px;align-items:center;padding:14px 16px}
+.logo{width:46px;height:46px;border-radius:50%;background:repeating-linear-gradient(90deg,#149a4e 0 8px,#111 8px 16px);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;text-shadow:0 1px 4px #000}
+h1{font-size:20px}small{color:var(--mu)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 10px}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--card);color:var(--tx);cursor:pointer}
+nav button{flex:auto;padding:10px 6px;font-size:14px}
+nav button.on,.send{background:var(--g);color:var(--on);font-weight:700}
+main{flex:1;overflow-y:auto;padding:6px 16px 16px}
+.box{background:var(--card);border-radius:14px;padding:11px 14px;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{background:var(--g);color:var(--on);margin-left:40px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+form{display:flex;gap:8px;padding:10px 16px}
+input{flex:1;min-width:0;font:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--mu);background:var(--card);color:var(--tx)}
+h2{font-size:17px;margin-bottom:8px}
+.box button{display:block;width:100%;text-align:left;margin-top:8px;background:var(--bg)}
+.box button.ok{background:var(--g);color:var(--on)}.box button.no{background:#a83a3a}
+[hidden]{display:none!important}
+#map{width:100%;height:auto;margin-bottom:10px}
+polygon{fill:#1b6b45;stroke:var(--tx);stroke-width:1;cursor:pointer}polygon:focus-visible{stroke:#ffd54a;stroke-width:3}polygon.sel{fill:var(--g)}
+text{fill:#fff;font-size:10px;font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#000;stroke-width:2.5px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">S</div><div><h1>SakAİ</h1><small>Sakarya’nın yapay zekâsı · @sakai.54</small></div></header>
+<nav><button class="on" data-t="sehir">Tarih</button><button data-t="spor">Sakaryaspor</button><button data-t="ilce">İlçeler</button><button data-t="yemek">Yemekler</button><button data-t="yer">Güzel Yerler</button><button data-t="quiz">Test</button></nav>
+<main>
+<section id="sehir"></section>
+<section id="spor" hidden></section>
+<section id="ilce" hidden><svg id="map" viewBox="-4 -4 355 370" role="group" aria-label="Sakarya ilçe haritası"></svg><div id="info" class="box" aria-live="polite">Haritada bir ilçeye dokun.</div></section>
+<section id="yemek" hidden></section>
+<section id="yer" hidden></section>
+<section id="quiz" hidden></section>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,text,cls,parent){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.appendChild(e);return e}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['sehir','spor','ilce','yemek','yer','quiz'].forEach(id=>$('#'+id).hidden=id!==b.dataset.t);
+  $('main').scrollTop=0;
+});
+
+function card(id,[a,b]){const d=el('div','','box',$(id));el('h2',a,'',d);el('div',b,'',d)}
+[['Islama Köfte','Et suyunda ıslatılmış ekmekle servis edilen Adapazarı klasiği.'],
+['Kabak Tatlısı','Sakarya kabağıyla yapılan meşhur tatlı.'],
+['Çerkes Tavuğu','Cevizli sosla yapılan, Çerkes mutfağından gelen soğuk bir lezzet.'],
+['Uhut Tatlısı','Taraklı yöresinin, çimlendirilmiş buğdayla yapılan şekersiz tatlısı.'],
+['Geyve Ayvası','Geyve’nin tanınmış meyvesi.'],
+['Fındık','Özellikle Karasu, Kocaali ve Hendek çevresinde yetişir.']].forEach(x=>card('#yemek',x));
+[['Sapanca Gölü','Göl kenarında yürüyüş, bisiklet ve kahvaltı. (Sapanca)'],
+['Acarlar Longozu','Su basar orman. (Karasu–Kaynarca)'],
+['Karasu Sahili','Karadeniz kıyısında uzun bir kumsal. (Karasu)'],
+['Justinianus Köprüsü','Bizans döneminden kalma taş köprü. (Serdivan, Beşköprü)'],
+['Taraklı Evleri','Eski Osmanlı evleri ve sakin sokaklar. (Taraklı)'],
+['Maden Deresi','Yeşillikler içinde dere ve doğa gezisi. (Kocaali)'],
+['Poyrazlar Gölü','Piknik ve yürüyüş için göl kenarı. (Adapazarı)']].forEach(x=>card('#yer',x));
+const GEO={"Kaynarca": {"p": "106,9 109,12 109,18 106,26 87,52 81,51 83,64 80,69 78,88 91,99 91,103 96,103 99,105 106,101 110,103 117,103 121,106 122,98 128,94 130,90 130,83 133,80 133,67 135,65 142,64 148,56 143,45 135,38 136,30 146,17 121,9", "x": 112, "y": 59}, "Karasu": {"p": "146,18 137,30 136,38 144,45 148,55 155,56 162,53 172,60 179,74 185,81 182,84 176,82 174,79 168,80 169,86 175,97 187,98 191,100 212,101 228,105 230,87 234,82 236,74 239,71 248,68 251,63 253,53 260,46 233,44 185,24", "x": 196, "y": 58}, "Kocaali": {"p": "294,49 260,47 254,53 254,57 249,68 237,74 235,82 231,87 229,105 236,110 240,117 244,117 250,113 255,115 265,114 289,89 290,80 303,65 303,62 295,61 294,55 297,54 297,52", "x": 263, "y": 80}, "Ferizli": {"p": "184,81 178,74 171,60 162,54 155,57 149,56 142,65 134,67 133,79 140,80 142,78 146,80 151,78 154,83 160,83 160,78 163,75 165,79 174,78 176,81 182,83", "x": 156, "y": 69}, "Söğütlü": {"p": "163,76 160,84 154,84 151,79 146,81 143,79 140,81 134,80 131,83 131,90 129,94 123,98 123,110 116,113 119,117 125,118 130,123 136,122 139,126 136,130 136,138 142,141 146,139 150,142 150,139 153,136 157,139 163,138 172,132 177,132 181,126 179,117 183,115 183,113 177,103 179,98 174,97 168,86 168,81 166,79 165,80", "x": 151, "y": 109}, "Hendek": {"p": "180,99 178,103 184,113 184,115 180,118 182,125 187,129 187,138 179,144 178,152 184,160 184,169 191,169 197,174 202,186 206,190 211,191 223,205 232,209 236,208 243,215 262,218 270,215 274,216 275,211 283,211 286,206 285,201 287,191 273,189 267,181 257,177 255,174 256,159 272,148 266,145 266,132 255,135 248,134 247,124 254,115 250,114 244,118 240,118 235,110 229,106 212,102", "x": 227, "y": 158}, "Adapazarı": {"p": "78,122 78,124 85,129 86,133 83,146 84,154 82,157 83,158 88,155 91,158 95,154 103,153 109,147 117,158 120,169 123,172 119,179 121,182 120,186 127,174 132,174 150,168 163,171 170,163 170,154 176,147 178,147 178,144 186,138 186,129 182,126 177,133 172,133 166,138 157,140 153,137 150,143 146,140 142,142 135,138 135,130 138,126 137,124 130,124 125,119 119,118 115,113 121,111 123,108 117,104 110,104 106,102 99,106 96,104 91,104 91,116 93,119 92,124 88,124 83,120", "x": 126, "y": 141}, "Serdivan": {"p": "78,146 75,149 76,161 81,174 81,188 103,195 115,190 119,186 120,182 118,179 122,172 119,169 116,158 109,148 103,154 93,156 91,159 88,156 83,159 81,157 83,154 82,146", "x": 98, "y": 171}, "Sapanca": {"p": "111,208 107,205 102,195 88,190 82,190 80,188 78,190 70,190 55,195 53,197 57,200 57,211 46,231 53,233 57,230 66,230 68,232 90,234 105,215 111,214", "x": 78, "y": 211}, "Arifiye": {"p": "104,196 106,202 112,208 111,213 117,214 121,212 130,219 134,215 137,194 134,194 131,191 133,186 121,186 115,191", "x": 122, "y": 201}, "Erenler": {"p": "161,171 150,169 132,175 127,175 122,185 133,185 134,189 132,191 138,194 135,215 130,221 137,234 145,228 145,223 153,215 161,201 160,184 163,178 163,173", "x": 145, "y": 195}, "Karapürçek": {"p": "161,202 154,215 146,223 146,228 138,235 153,254 162,263 165,263 184,243 185,239 178,232 176,227 181,215 180,206 175,204 174,209 171,212 168,212 165,208 165,204", "x": 163, "y": 233}, "Akyazı": {"p": "176,148 171,154 171,163 169,167 163,172 164,178 161,184 161,199 166,204 168,211 173,209 173,205 175,203 181,206 182,215 177,227 186,241 166,263 183,273 187,277 188,285 192,285 192,279 200,277 204,272 217,272 221,276 228,276 231,280 239,274 246,274 258,269 265,269 270,261 267,258 267,243 269,239 268,232 272,228 273,217 270,216 262,219 243,216 236,209 232,210 223,206 211,192 206,191 201,186 194,172 183,169 183,160 178,154 178,149", "x": 212, "y": 229}, "Pamukova": {"p": "64,231 57,231 53,234 46,232 39,244 32,244 19,249 0,266 11,290 12,302 20,310 25,304 27,298 31,297 35,293 52,293 84,279 87,275 86,264 76,257 68,248 63,234", "x": 42, "y": 268}, "Geyve": {"p": "128,217 121,213 117,215 112,214 105,216 94,232 90,235 68,233 66,231 64,233 71,251 87,264 88,275 84,280 52,294 35,294 32,297 37,300 38,313 43,324 60,334 76,335 103,323 130,322 130,319 122,309 123,304 129,298 128,292 161,262 152,254 131,227", "x": 99, "y": 278}, "Taraklı": {"p": "161,263 129,292 130,298 124,304 123,309 131,319 131,322 142,323 152,329 155,333 153,348 163,350 171,356 179,356 186,361 187,360 184,355 179,351 179,346 181,343 190,344 191,339 179,334 179,329 183,323 182,316 179,312 179,296 184,293 184,288 187,286 187,280 183,274 171,266", "x": 160, "y": 307}};
+const ILCE={
+'Adapazarı':['İl merkezinin kalbi; çarşı ve ticaret burada.','Uzun Çarşı, Orhan Camii, Poyrazlar Gölü'],
+'Akyazı':['Doğası ve sıcak sularıyla bilinir.','Kuzuluk kaplıcaları, yaylalar'],
+'Arifiye':['Sapanca Gölü’nün doğusunda, ulaşım yollarının kesiştiği ilçe.','Göl kıyısı'],
+'Erenler':['Adapazarı’na bitişik merkez ilçelerden biri.','Sakarya Nehri kıyısı'],
+'Ferizli':['Verimli ovasıyla tarım ilçesi.','Sakarya Nehri çevresi'],
+'Geyve':['Sakarya Nehri vadisinde, meyveciliğiyle tanınır.','II. Bayezid Köprüsü, meyve bahçeleri'],
+'Hendek':['Fındığı ve yaylalarıyla bilinir.','Dikmen Yaylası'],
+'Karapürçek':['Küçük ve yeşil bir ilçe.','Yaylalar ve doğa yürüyüşü'],
+'Karasu':['Karadeniz kıyısında yazlık ilçe; Sakarya Nehri burada denize dökülür.','Karasu Sahili, Acarlar Longozu, nehir ağzı'],
+'Kaynarca':['Tarım ve doğa ilçesi.','Acarlar Longozu'],
+'Kocaali':['Karadeniz kıyısında, fındık bahçeleriyle bilinir.','Sahil, Maden Deresi'],
+'Pamukova':['Verimli ovasında sebze ve meyve yetişir.','Sakarya Nehri vadisi'],
+'Sapanca':['Gölü ve doğasıyla gözde hafta sonu durağı.','Sapanca Gölü, Kırkpınar'],
+'Serdivan':['Sakarya Üniversitesi’nin bulunduğu genç ilçe.','Esentepe yerleşkesi, Justinianus Köprüsü'],
+'Söğütlü':['Ovada küçük bir tarım ilçesi.','Sakarya Nehri kıyıları'],
+'Taraklı':['Tarihi dokusuyla “sakin şehir” unvanlı ilçe.','Osmanlı evleri, Yunus Paşa Camii']};
+const NS='http://www.w3.org/2000/svg';
+function svg(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);$('#map').appendChild(e);return e}
+const shapes={};
+function pick(n){
+  for(const k in shapes){shapes[k].classList.toggle('sel',k===n);shapes[k].setAttribute('aria-pressed',k===n)}
+  const d=$('#info');d.textContent='';el('h2',n,'',d);el('div',ILCE[n][0],'',d);el('div','Gidilecek yerler: '+ILCE[n][1],'',d);
+  d.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+for(const n in GEO){
+  const p=shapes[n]=svg('polygon',{points:GEO[n].p,tabindex:0,role:'button','aria-label':n});
+  p.onclick=()=>pick(n);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}};
+}
+for(const n in GEO){svg('text',{x:GEO[n].x,y:GEO[n].y+3}).textContent=n}
+[['Antik çağ','Bölge Bitinya’nın bir parçasıydı. Sakarya Nehri antik dönemde Sangarios adıyla anılırdı.'],
+['Bizans dönemi','İmparator Justinianus, 6. yüzyılda bugün hâlâ ayakta olan büyük taş köprüyü yaptırdı.'],
+['Osmanlı dönemi','Bölge 14. yüzyılda, Orhan Gazi zamanından itibaren Osmanlı topraklarına katıldı.'],
+['1954: İl oluyor','Sakarya, Kocaeli’den ayrılarak il oldu. Merkezi Adapazarı’dır.'],
+['1967 ve 1999 depremleri','Şehir büyük depremlerle sarsıldı. 17 Ağustos 1999 Marmara Depremi ağır kayıplara yol açtı.'],
+['2000: Büyükşehir','Sakarya büyükşehir statüsü kazandı.']].forEach(x=>card('#sehir',x));
+[['1965: Kuruluş','Kulüp, Adapazarı’ndaki yerel kulüplerin birleşmesiyle 17 Haziran 1965’te kuruldu.'],
+['Yeşil-siyah, Tatangalar','Kulübün renkleri yeşil ve siyahtır. Lakabı Tatangalar’dır.'],
+['1988: Türkiye Kupası','Teknik direktör Necdet Niş yönetimindeki takım Türkiye Kupası’nı kazandı. Finaldeki rakip Samsunspor’du.'],
+['1988–89: Avrupa','Kupa Galipleri Kupası’nda Békéscsaba toplamda 2-1 geçildi, ikinci turda Eintracht Frankfurt’a elenildi.'],
+['Yetişen yıldızlar','Aykut Kocaman, Oğuz Çetin ve Engin İpekoğlu gibi isimler Sakaryaspor forması giydi.']].forEach(x=>card('#spor',x));
+
+const qs=[["Sakarya’nın plaka kodu kaç?", ["54", "41", "81"], 0], ["Sakarya’nın il merkezi hangi adla da bilinir?", ["Adapazarı", "İzmit", "Hendek"], 0], ["Sakarya hangi yıl il oldu?", ["1954", "1923", "1967"], 0], ["Sakarya il olmadan önce hangi ile bağlıydı?", ["Kocaeli", "Bolu", "Bilecik"], 0], ["Büyük Marmara Depremi hangi tarihte oldu?", ["17 Ağustos 1999", "12 Kasım 1999", "22 Temmuz 1967"], 0], ["Sakarya Nehri’nin antik adı nedir?", ["Sangarios", "Meander", "Halys"], 0], ["Tarihi taş köprüyü hangi imparator yaptırdı?", ["Justinianus", "Konstantin", "Hadrianus"], 0], ["Sakarya’nın hangi denize kıyısı var?", ["Karadeniz", "Marmara", "Ege"], 0], ["Sakarya Nehri denize hangi ilçede dökülür?", ["Karasu", "Sapanca", "Geyve"], 0], ["Eski Osmanlı evleriyle bilinen ilçe hangisi?", ["Taraklı", "Erenler", "Arifiye"], 0], ["Acarlar nasıl bir doğal alandır?", ["Longoz ormanı", "Mağara", "Krater gölü"], 0], ["Ekmeği et suyuyla ıslatılan köfte hangisi?", ["Islama köfte", "İnegöl köfte", "Akçaabat köfte"], 0], ["Sakaryaspor hangi yıl kuruldu?", ["1965", "1954", "1975"], 0], ["Sakaryaspor’un renkleri hangileri?", ["Yeşil-siyah", "Sarı-kırmızı", "Mavi-beyaz"], 0], ["Sakaryaspor’un lakabı nedir?", ["Tatangalar", "Timsahlar", "Kartallar"], 0], ["Sakaryaspor Türkiye Kupası’nı hangi yıl kazandı?", ["1988", "1981", "1997"], 0], ["1988 kupa finalinde rakip kimdi?", ["Samsunspor", "Trabzonspor", "Konyaspor"], 0], ["Avrupa’da Sakaryaspor’u hangi takım eledi?", ["Eintracht Frankfurt", "Ajax", "Anderlecht"], 0]];
+let score=0,done=0;
+function quiz(){
+  const root=$('#quiz');root.textContent='';score=done=0;
+  qs.forEach(([q,opts,right])=>{
+    const d=el('div','','box',root);el('h2',q,'',d);
+    const order=[0,1,2].sort(()=>Math.random()-.5);
+    const bs=[];order.forEach(i=>{const b=el('button',opts[i],'',d);bs[i]=b;b.onclick=()=>{
+      bs.forEach(x=>x.disabled=true);bs[right].className='ok';
+      if(i===right)score++;else b.className='no';
+      if(++done===qs.length){const r=el('div','Skorun: '+score+'/'+qs.length,'box',root);el('button','Tekrar dene','',r).onclick=quiz}
+    }});
+  });
+}
+quiz();
+
+</script>
+</body>
+</html>
